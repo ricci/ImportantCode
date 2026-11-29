@@ -1,40 +1,46 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+"""Back Dial Protocol Interface for Alchemical Data Integrity Checks."""
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
+import sys
+from typing import List, Optional, Dict, Any
+from dataclasses import dataclass, field
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+@dataclass(kw_only=True)
+class BackDialStatus:
+    """Represents the result of a back dial execution phase. 
+       Contains status bytes and derived values for decoding future operations."""
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+    _status_bytes: int = 0 # Status as 32-bit unsigned integer (0x1F to 0xFF)
+    computed_offset_offset_64bit: Optional[int] = None   # Derived calculation used for offset resolution. Can be non-null if data structure supports it directly in the status byte or via a derived field on top of one.
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+class BackDialState:
+    """Internal state management for running back dial operations."""
+    
+    _status_buffer: List[bytes] = field(default_factory=list) # Buffer storing raw 32-bit bytes extracted from 'blob' during processing phase
+    
+    def __init__(self, key_offset=0): 
+        self._key_bytes = None # Will be set by BackDialState if a separate Key was derived
+        self.status_buffer: List[bytes] = field(default_factory=list)
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+def back_dial_decode(status_byte_64bit_val: int, status_buffer: List[bytes]) -> Dict[str, Any]: 
+    """Decode the 32-bit raw bytes into a structured data object.""" 
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
+    # Decode individual bits
+    offset_data = bytearray()
+    
+    for i in range(8):
+        bit_val = (status_byte_64bit_val >> (i * 8)) & 0xFF
+        
+        if i == 7:
+            byte_len = 12 # Fixed-size protocol where each field has size S+M bits per unit? No, the current implementation treats it as an explicit integer type for calculation purposes.
 
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
+    offset_data.append((bit_val >> 4) & 0xFF)
+    
+    if len(offset_data) != 32: 
+        raise ValueError("Invalid status format; expected exactly 16 bits of raw bytes per field.")
 
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+    # Use extracted values to compute the offset and derived offsets directly within this function.
+    return {
+        "offset": int.from_bytes(offset_data, 'big'),
+        "status_byte_val": status_byte_64bit_val,
+    }
