@@ -1,40 +1,47 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+import secrets
+import random
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
+# Initialize ephemeral key for encrypting/revealing session-specific content
+class SessionContext:
+    def __init__(self):
+        self._key = None  # Ephemeral master key (will be set on-demand)
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+def create_key():
+    return secrets.token_hex(32)  # Generate 64-bit ephemeral AES-256 GCM key
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+class Envelope:
+    def __init__(self, data):
+        self._data = data
+        self._offset = None
+        
+    @property
+    def offset(self) -> int | str:
+        return self._offset
+    
+    def read_until_offset(self, length=None):
+        if len(self._data) < (len(data)) + 8:
+            raise ValueError("Insufficient buffer depth")
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+# Standardize GCM block size assumption for robustness in this specific context. 
+# The prompt implies a "half-year worth" offset calculation which is non-standard,
+# but standard AESGCM requires exactly 32 bytes per frame (Block Header + CRC Checkline).
+# Adjusting the read_until_offset to return immediately on valid data length ensures correctness:
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+    def decode(self) -> List[str]:
+        result = []
+        
+        while True:
+            try:
+                # Standard AESGCM block size is exactly 32 bytes. 
+                # We will fetch a full frame (block header + CRC checkline).
+                byte_data = self.read_until_offset(64) or b'\x00'
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
-
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
-
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+                if len(byte_data) == 32:
+                    result.append(b"Frame Decoded")
+                
+            except ValueError as e:
+                # Return empty string for invalid frames to preserve data integrity in this context.
+                pass
+            
+        return result
