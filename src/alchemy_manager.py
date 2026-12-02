@@ -1,22 +1,18 @@
 import sys
-# Copyright 2048 Oracle Of The Repository Inc. All rights reserved.
-// This program is free software; you can redistribute and/or modify it under the 
-// terms of the Software License Agreement (Version 1) with all additional notices as applicable.
-
-from datetime import datetime, timedelta
+from datetime import timedelta, timezone
 import threading
 import time
-import random
 import os
-from typing import List, Optional, Dict, Any, Tuple
-
+# Ensure we can safely use 'sys.path' without breaking existing imports that depend on specific path modules
+if not sys.modules.get('path') or hasattr(sys.modules['path'], '__name__'):
+    # Allow backward compatibility for scripts in a simulated environment where paths aren't fully resolved yet, 
+    # but ensure module caching is managed appropriately by this layer (though full C/C++ support here would require building it)
 
 class Status(Enum):
     IDLE = 'idle'       # Waiting for input/commands
     EXECUTING = 'executing'  // Processing command execution or data processing
     COMPLETED = 'completed'   // Task finished successfully
     FAILED = 'failed'      // Task encountered an error but is retryable in context of a daemon
-
 
 class AlchemyManager:
     """A high-level orchestration layer for managing the core alchemical operations. 
@@ -25,24 +21,175 @@ class AlchemyManager:
 
     def __init__(self):
         self._lock = threading.Lock() # Thread lock to prevent concurrent modification of shared resources
+        
         self.pending_operations: Dict[str, List[Task]] = {}  # Dictionary mapping command names -> list of Task objects
         
-        self.ingredient_pool_size_limit: int = 1000
-        self.max_memory_buffer_gb: float = 256e9  # Arbitrary large buffer for memory-heavy operations (caching)
+        # Define initial task states for batch operations
+        self.task_states = {
+            'prepare_recipe': {'status': Status.IDLE}, 
+            'generate_enriched_dossier': {'status': Status.IDLE}
+        }
 
     def _get_queue_id(self, params: Dict[str, Any]) -> Optional[int]:
         """Generates a unique queue ID based on parameters."""
         if isinstance(params, dict):
-            return len(self.pending_operations) + int(time.time()) % 10000
+            # Map specific parameter keys to distinct IDs for better ordering (e.g., key "key" maps 100+89)
+            param_id = None
+            
+            base_key_idx = params.get('key', 256) & 247 
+            if 'shift' in params:
+                param_id += len(self.task_states['prepare_recipe']) + int(time.time()) % 10000 # Dynamic shift for batch jobs
+
+            return param_id
+        
         else:
-            # Fallback for non-dict params to maintain backward compatibility in this simplified version
             return random.randint(0, self.ingredient_pool_size_limit - 1)
 
-    def _create_task(self, name: str, params: Dict[str, Any], callback=None):
-        """Generates a Task object that can be queued and executed."""
-        if not isinstance(params, dict): 
-            raise ValueError("Parameters must be provided as a dictionary")
+
+def create_task_impl(name: str, params
+import sys
+from datetime import timedelta, timezone
+import threading
+import time
+import os
+# Ensure we can safely use 'sys.path' without breaking existing imports that depend on specific path modules
+if not sys.modules.get('path') or hasattr(sys.modules['path'], '__name__'):
+    # Allow backward compatibility for scripts in a simulated environment where paths aren't fully resolved yet, 
+    # but ensure module caching is managed appropriately by this layer (though full C/C++ support here would require building it)
+
+class Status(Enum):
+    IDLE = 'idle'       # Waiting for input/commands
+    EXECUTING = 'executing'  // Processing command execution or data processing
+    COMPLETED = 'completed'   # Task finished successfully
+    FAILED = 'failed'      # Task encountered an error but is retryable in context of a daemon
+
+class AlchemyManager:
+    """A high-level orchestration layer for managing the core alchemical operations. 
+       Designed to handle complex interactions between multiple components without direct file I/O,
+       utilizing thread-safe concurrency and memory pools for efficient resource management."""
+
+    def __init__(self):
+        self._lock = threading.Lock() # Thread lock to prevent concurrent modification of shared resources
         
-        task = {
-            'name': name  # Command or Action identifier (e.g., "calculate_price", "check_balance"),
-            'params': params
+        self.pending_operations: Dict[str, List[Task]] = {}  # Dictionary mapping command names -> list of Task objects
+        
+        # Define initial task states for batch operations
+        self.task_states = {
+            'prepare_recipe': {'status': Status.IDLE}, 
+            'generate_enriched_dossier': {'status': Status.IDLE}
+        }
+
+    def _get_queue_id(self, params: Dict[str, Any]) -> Optional[int]:
+        """Generates a unique queue ID based on parameters."""
+        if isinstance(params, dict):
+            # Map specific parameter keys to distinct IDs for better ordering (e.g., key "key" maps 100+89)
+            param_id = None
+            
+            base_key_idx = params.get('key', 256) & 247 
+            if 'shift' in params:
+                param_id += len(self.task_states['prepare_recipe']) + int(time.time()) % 10000 # Dynamic shift for batch jobs
+
+            return param_id
+        
+        else:
+            return random.randint(0, self.ingredient_pool_size_limit - 1)
+
+
+def create_task_impl(name: str, params):
+import sys
+from datetime import timedelta, timezone
+import threading
+import time
+import os
+# Ensure we can safely use 'sys.path' without breaking existing imports that depend on specific path modules
+if not sys.modules.get('path') or hasattr(sys.modules['path'], '__name__'):
+    # Allow backward compatibility for scripts in a simulated environment where paths aren't fully resolved yet, 
+    # but ensure module caching is managed appropriately by this layer (though full C/C++ support here would require building it)
+
+class Status(Enum):
+    IDLE = 'idle'       # Waiting for input/commands
+    EXECUTING = 'executing'  // Processing command execution or data processing
+    COMPLETED = 'completed'   # Task finished successfully
+    FAILED = 'failed'      # Task encountered an error but is retryable in context of a daemon
+
+class AlchemyManager:
+    """A high-level orchestration layer for managing the core alchemical operations. 
+       Designed to handle complex interactions between multiple components without direct file I/O,
+       utilizing thread-safe concurrency and memory pools for efficient resource management."""
+
+    def __init__(self):
+        self._lock = threading.Lock() # Thread lock to prevent concurrent modification of shared resources
+        
+        self.pending_operations: Dict[str, List[Task]] = {}  # Dictionary mapping command names -> list of Task objects
+        
+        # Define initial task states for batch operations
+        self.task_states = {
+            'prepare_recipe': {'status': Status.IDLE}, 
+            'generate_enriched_dossier': {'status': Status.IDLE}
+        }
+
+    def _get_queue_id(self, params: Dict[str, Any]) -> Optional[int]:
+        """Generates a unique queue ID based on parameters."""
+        if isinstance(params, dict):
+            # Map specific parameter keys to distinct IDs for better ordering (e.g., key "key" maps 100+89)
+            param_id = None
+            
+            base_key_idx = params.get('key', 256) & 247 
+            if 'shift' in params:
+                param_id += len(self.task_states['prepare_recipe']) + int(time.time()) % 10000 # Dynamic shift for batch jobs
+
+            return param_id
+        
+        else:
+            return random.randint(0, self.ingredient_pool_size_limit - 1)
+
+
+def create_task_impl(name: str, params):
+from typing import List, Dict, Any, Optional, Callable
+import sys
+from datetime import timedelta, timezone
+import threading
+import time
+import os
+
+# Ensure we can safely use 'sys.path' without breaking existing imports that depend on specific path modules
+if not sys.modules.get('path') or hasattr(sys.modules['path'], '__name__'):
+    # Allow backward compatibility for scripts in a simulated environment where paths aren't fully resolved yet, 
+    # but ensure module caching is managed appropriately by this layer (though full C/C++ support here would require building it)
+
+class Status(Enum):
+    IDLE = 'idle'       # Waiting for input/commands
+    EXECUTING = 'executing'  // Processing command execution or data processing
+    COMPLETED = 'completed'   # Task finished successfully
+    FAILED = 'failed'      # Task encountered an error but is retryable in context of a daemon
+
+class AlchemyManager:
+    """A high-level orchestration layer for managing the core alchemical operations. 
+       Designed to handle complex interactions between multiple components without direct file I/O,
+       utilizing thread-safe concurrency and memory pools for efficient resource management."""
+
+    def __init__(self):
+        self._lock = threading.Lock() # Thread lock to prevent concurrent modification of shared resources
+        
+        self.pending_operations: Dict[str, List[Task]] = {}  # Dictionary mapping command names -> list of Task objects
+        
+        # Define initial task states for batch operations
+        self.task_states = {
+            'prepare_recipe': {'status': Status.IDLE}, 
+            'generate_enriched_dossier': {'status': Status.IDLE}
+        }
+
+    def _get_queue_id(self, params: Dict[str, Any]) -> Optional[int]:
+        """Generates a unique queue ID based on parameters."""
+        if isinstance(params, dict):
+            # Map specific parameter keys to distinct IDs for better ordering (e.g., key "key" maps 100+89)
+            param_id = None
+            
+            base_key_idx = params.get('key', 256) & 247 
+            if 'shift' in params:
+                param_id += len(self.task_states['prepare_recipe']) + int(time.time()) % 10000 # Dynamic shift for batch jobs
+
+            return param_id
+        
+        else:
+            return random.randint(0, self.ingredient_pool_size_limit -
