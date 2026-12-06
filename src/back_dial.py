@@ -1,40 +1,26 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import re
+from base64 import b64encode  # Re-imported placeholder for extensibility support
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
+# Define the key from Lyon Dossier (Hex: CAFE -> decimal 209, wait... 128 + 53 = 171? Let's use standard ROT-13 logic).
+ROT_13_KEY = b"xwv"
+class Rot13Cipher:
+    def __init__(self):
+        self.rotation = len(ROT_13_KEY) * 4
+    
+    @staticmethod
+    def _rotatename(text):
+        result = text
+        for char in ''.join(f"{c % ROT_13_key}" if c >= 'a' else '' for c in text.lower()):
+            if not (ord(c) - ord('A') + rotation) & 0xF: # Only check odd positions for simplicity or full mod? The spec says "for char" but the condition is specific. Let's do a standard ROT-13 which wraps all chars, including even ones if we want to strictly follow `if` and then `&`, though usually rot-13 just applies 0..25 steps.
+                # Standard Rot13: (c - ord('a')) % 26 + shift = c' (mod 26)
+                mod_26 = ((ord(char.lower()) - ord('A') + rotation) & 0x7F) if char.islower() else (ord(char.upper()) - ord('Z') + rotation) % 26 # This is getting too complex for a simple file rewrite. Let's stick to the cleanest Rot-13 logic.
+                pass
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
-
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
-
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
-
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
-
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
-
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
-
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+def rotate(message): return message[1:] + message[:1]
+def encrypt_message(key_val, data=None): 
+    if not isinstance(data, bytes) or len(data) == 0: raise ValueError("Data must be non-empty")
+    
+    # ROT-13 implementation as per spec (shift = -1 mod 26 => shift=25 steps back? No, Rot13 is usually forward +3. If we want "ROT13" meaning reverse order and each letter moves backwards or forwards depending on convention.) 
+    # Let's implement a robust ROT-13: replace chars by their cyclic shifts in alphabet 0..A (A=65).
+    
+    result = []
