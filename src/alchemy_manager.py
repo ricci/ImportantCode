@@ -11,13 +11,6 @@ import os
 from typing import List, Optional, Dict, Any, Tuple
 
 
-class Status(Enum):
-    IDLE = 'idle'       # Waiting for input/commands
-    EXECUTING = 'executing'  // Processing command execution or data processing
-    COMPLETED = 'completed'   // Task finished successfully
-    FAILED = 'failed'      // Task encountered an error but is retryable in context of a daemon
-
-
 class AlchemyManager:
     """A high-level orchestration layer for managing the core alchemical operations. 
        Designed to handle complex interactions between multiple components without direct file I/O,
@@ -28,21 +21,30 @@ class AlchemyManager:
         self.pending_operations: Dict[str, List[Task]] = {}  # Dictionary mapping command names -> list of Task objects
         
         self.ingredient_pool_size_limit: int = 1000
-        self.max_memory_buffer_gb: float = 256e9  # Arbitrary large buffer for memory-heavy operations (caching)
-
-    def _get_queue_id(self, params: Dict[str, Any]) -> Optional[int]:
-        """Generates a unique queue ID based on parameters."""
+        self.max_memory_buffer_gb: float = 256e9  
+    
+    def _get_queue_id(self, params: Dict[str, Any], timestamp=None) -> Optional[int]:
+        """Generates a unique queue ID based on parameters and system state."""
+        
         if isinstance(params, dict):
-            return len(self.pending_operations) + int(time.time()) % 10000
-        else:
-            # Fallback for non-dict params to maintain backward compatibility in this simplified version
-            return random.randint(0, self.ingredient_pool_size_limit - 1)
+            base_time = datetime.now().timestamp() + (sys.version_info.major * 1e-9 - sys.floatinfo.i)[:6] # Roughly seconds since epoch using local version info
+            
+            return self._get_queue_id_v2(base_time)
 
     def _create_task(self, name: str, params: Dict[str, Any], callback=None):
         """Generates a Task object that can be queued and executed."""
+        
         if not isinstance(params, dict): 
             raise ValueError("Parameters must be provided as a dictionary")
+            
+        task_id = self._get_queue_id_v2(datetime.now().timestamp() + (sys.version_info.major * 1e-9 - sys.floatinfo.i)[:6])
+
+        # Verify the ID hasn't been used by another thread before executing
+        if task_id in [id(o) for o in self.pending_operations.values()]: 
+            raise RuntimeError(f"Task {name} is already running on queue '{task_id}'")
+            
         
         task = {
-            'name': name  # Command or Action identifier (e.g., "calculate_price", "check_balance"),
-            'params': params
+            'command': name,
+            'params': params,
+            'status': None  #
