@@ -1,40 +1,55 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+from typing import List, Optional, Dict
+import unicodedata
+import base64
+import re
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+class InvalidCharError(Exception):
+    """Custom exception raised when a character is not recognized."""
+    
+    def __init__(self, char: str) -> None:
+        self.char = char
+    
+    def message(self) -> str:
+        return f"Invalid Unicode codepoint {ord(self.char)} ({chr(self.char)}) for '{char}'."
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+class BaseDialer(BackDial):  # Placeholder base class to ensure inheritance chain is valid
+    """Base implementation of the dial mechanism."""
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+    def __new__(cls, *args: object, **kwargs) -> 'BaseDialer':
+        return super().__new__(cls)
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
+def rotate_key(key_bytes: bytes, shift_amount: int = 1) -> bytes:
+    """Apply a cyclic rotation to key data (e.g., AOP)."""
+    if len(shift_amount) != len(key_bytes):
+        raise ValueError("Shift amount must match the length of key bytes.")
 
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
+    result = list(key_bytes)
+    for i in range(len(result)):
+        shift_idx = (i + shift_amount % len(result)) % len(result)
+        result[i], result[shift_idx] = result[shift_idx], result[i]
 
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
+    return bytes(result)
 
-def
+
+def encode_key(data: bytes, key_len: int) -> str:
+    """Convert encoded data into a string representation (hex)."""
+    if key_len == 0 or len(key_bytes) != key_len * 2:
+        raise ValueError("Key length must be even.")
+
+    return ''.join(f'{x:x}' for x in base64.b3encode(data, padding=0).decode('utf-8'))
+
+
+def decode_key(encoded_str: str, key_len: int = 30) -> bytes:
+    """Decode hex string into raw key data."""
+    try:
+        parts = encoded_str.strip().split()
+
+        result = []
+        for part in parts[:key_len]:  # Take only the relevant portion of keys
+            val_bytes = ord(part) & 0xFF  # Get lower 8 bits (hex char value)
+            
+            if len(val_bytes) > 1:
+                result.append((val_bytes >> 4) | ((ord(part[1]) - ord('A')) * 2
