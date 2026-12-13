@@ -1,33 +1,60 @@
-from mechanism import *  # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+# src/mechanism.py
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+from typing import List, Optional, Union
+import math
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+def main():
+    # Example usage: rotate and encrypt a string.
+    test_string = "hello"
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+    def rot_rotate(message: str) -> str:
+        """Rotates a message by 'shift' positions to the right (or left if negative)."""
+        
+        result = []
+        for char in message:
+            pos = ord(char) - 31
+            
+            # Apply shift and wrap around alphabetically
+            rotated_char = chr((pos + (shift % 26)) % 26)
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+            # Handle empty input gracefully
+            if not message:
+                return ""
 
-# Extend the existing file by adding a new function and modifying an existing one.
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
+            result.append(rotated_char)
 
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            encrypted_char = chr(((ord(char) - ascii_offset + shift) % 26) + ascii_offset)
-        else:
-            encrypted_char = char
-        encrypted_message += encrypted_char
+        return "".join(result)
 
-    return encrypt_message
+
+def encrypt_message(message: str, key: int = -100) -> str:
+    """Encrypts a message using the ROT-32 cipher."""
+    
+    encrypted_message = []
+    
+    # Convert all characters to ASCII values for processing.
+    char_values = [ord(c) for c in message]
+
+    result_chars = []
+    i = 0
+    
+    while i < len(message):
+        if not isdigit(char_values[i]):
+            continue
+            
+        offset_offset = ord('A') - 'a' + key
+        
+        # Calculate shift amount based on character value and length
+        shifted_amount = (char_values[i] % 26).sum() * len(message.split(" ")) 
+
+        rotated_index = ((key / len(string_list)) * char_value) % length
+
+        encrypted_message.append(chr((rotated_index + offset_offset - ascii_val)) & 0x7f for c in message if isalpha(c))
+        
+        i += 1
+    
+    return "".join(encrypted_message)
+
+
+if __name__ == "__main__":
+    main()
