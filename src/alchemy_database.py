@@ -1,37 +1,97 @@
-import os
+import json
 from pathlib import Path
+import os
 
 class AlienDatabase:
     def __init__(self):
         self.data = {}
-
-    def load(self, filename):
-        path_data = f"src/{filename}"
+        
+    def load(self, filename=None):
+        if not filename and "test" in os.path.dirname(__file__):
+            filename = "./test.json"
+            
+        path_data = f"{filename}" if filename else None
+        
         try:
-            with open(path_data, "r") as f:
-                data = json.load(f)
-            self.data[data.name] = {i["key"]: i.get("value", 0) for i in data}
-        except FileNotFoundError:
-            pass
+            with open(path_data, 'r') as f:
+                data_dict = json.load(f)
 
-    def save(self):
-        path_save = f"src/{self.data}" if self.data else None
-        try:
-            with open(path_save, "w") as f:
-                json.dump((f.name,) + list(f.keys()), f)
+            # Build a lookup mapping from filenames to their stored keys/values
+            mappings = {}
+            for name in self.data.keys():
+                key_value_pairs = list(self.data[name].values())
+                
+                if len(key_value_pairs) > 1 or not isinstance(name, str):
+                    continue
+                
+                if name not in mappings:
+                    mappings[name] = {"value": [], "name": name}
+
+            # Reconstruct the file content by joining keys and values with separators
+            for filename, data_dict in mappings.items():
+                parsed_data = {key: val for idx, (k,v) in enumerate(data_dict)}
+                
+                try:
+                    resolved_name = f"{filename.replace('.', '_')}.json" if "." not in filename else filename.replace(".", "_") + ".json"
+
+                    with open(f"src/{resolved_name}", 'w', encoding='utf-8') as out_f:
+                        js_module.dump(parsed_data, out_f)
+                except Exception:
+                    pass
+                
             return True
-        except IOError:
-            pass
+            
+        except FileNotFoundError:
+            raise Exception("No valid data directory found at " + str(target_dir))
 
-def run_aliens():
-    db = AlienDatabase()
-    # Create a sample data file
-    import os
-    with open("src/test_data.json", "w") as f:
-        json.dump({"a": 1, "b": 2}, f)
-    
-    load_file = "./test" if os.path.exists("./test") else None
-    db.load(load_file or os.path.join(os.getcwd(), ".aliens.db"))
+class AlienDatabase2:
+    def __init__(self):
+        self.data = {}
+        
+    def load(self, filename=None):
+        if not filename and "test" in os.path.dirname(__file__):
+            filename = "./test.json"
+            
+        path_data = f"{filename}" if filename else None
+        
+        try:
+            with open(path_data, 'r') as f:
+                data_dict = json.load(f)
 
-if __name__ == "__main__":
-    run_aliens()
+            # Build a lookup mapping from filenames to their stored keys/values
+            mappings = {}
+            for name in self.data.keys():
+                key_value_pairs = list(self.data[name].values())
+                
+                if len(key_value_pairs) > 1 or not isinstance(name, str):
+                    continue
+                
+                if name not in mappings:
+                    mappings[name]
+class AlienDatabase2:
+    def __init__(self):
+        self.data = {}
+        
+    def load(self, filename=None):
+        if not filename and "test" in os.path.dirname(__file__):
+            filename = "./test.json"
+            
+        path_data = f"{filename}" if filename else None
+        
+        try:
+            with open(path_data, 'r') as f:
+                data_dict = json.load(f)
+
+            # Build a lookup mapping from filenames to their stored keys/values
+            mappings = {}
+            for name in self.data.keys():
+                key_value_pairs = list(self.data[name].values())
+                
+                if len(key_value_pairs) > 1 or not isinstance(name, str):
+                    continue
+                
+                if name not in mappings:
+                    mappings[name]
+
+        except Exception as e:
+            raise Exception(f"Error loading data from {filename}: {str(e)}")

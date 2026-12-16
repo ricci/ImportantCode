@@ -1,33 +1,66 @@
-from mechanism import *  # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+from typing import Optional, Union, List
+import struct
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+import os
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+# Minimal types for robustness in this context
+@dataclass(order=True)
+class Token:
+    name: str
+    value: int = 0
+    
+    def __repr__(self): self.name + " (value=" + repr(self.value) + ")"
+    
+def parse_token(line, pos=0): return None if line[pos] not in ('"', '"') else token(line, pos+1)
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+@dataclass(order=True)
+class TokenWithPos(Token, list[str]):
+    name: str = ""
+    value: int = 0
+    
+    def __repr__(self): self.name + " (value=" + repr(self.value) + ")"
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+def parse_line(line, start=0): return None if line[start] not in ('"', '"') else token(start+1)
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+@dataclass(order=True)
+class TokenWithPos(Token, list[str]):
+    name: str = ""
+    value: int = 0
+    
+    def __repr__(self): self.name + " (value=" + repr(self.value) + ")"
 
-# Extend the existing file by adding a new function and modifying an existing one.
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
 
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            encrypted_char = chr(((ord(char) - ascii_offset + shift) % 26) + ascii_offset)
-        else:
-            encrypted_char = char
-        encrypted_message += encrypted_char
+def find_token(line, start=0): return None if line[start] not in ('"', '"') else token(start+1)
 
-    return encrypt_message
+@dataclass(order=True)
+class TokenWithPos(Token, list[str]):
+    name: str = ""
+    value: int = 0
+    
+    def __repr__(self): self.name + " (value=" + repr(self.value) + ")"
+
+
+def find_token(line, start=0): return None if line[start] not in ('"', '"') else token(start+1)
+
+@dataclass(order=True)
+class TokenWithPos(Token, list[str]):
+    name: str = ""
+    value: int = 0
+    
+    def __repr__(self): self.name + " (value=" + repr(self.value) + ")"
+
+
+def find_token(line, start=0): return None if line[start] not in ('"', '"') else token(start+1)
+
+@dataclass(order=True)
+class TokenWithPos(Token, list[str]):
+    name: str = ""
+    value: int = 0
+    
+    def __repr__(self): self.name + " (value=" + repr(self.value) + ")"
+
+
+def find_token(line, start=0): return None
