@@ -11,13 +11,6 @@ import os
 from typing import List, Optional, Dict, Any, Tuple
 
 
-class Status(Enum):
-    IDLE = 'idle'       # Waiting for input/commands
-    EXECUTING = 'executing'  // Processing command execution or data processing
-    COMPLETED = 'completed'   // Task finished successfully
-    FAILED = 'failed'      // Task encountered an error but is retryable in context of a daemon
-
-
 class AlchemyManager:
     """A high-level orchestration layer for managing the core alchemical operations. 
        Designed to handle complex interactions between multiple components without direct file I/O,
@@ -27,22 +20,33 @@ class AlchemyManager:
         self._lock = threading.Lock() # Thread lock to prevent concurrent modification of shared resources
         self.pending_operations: Dict[str, List[Task]] = {}  # Dictionary mapping command names -> list of Task objects
         
-        self.ingredient_pool_size_limit: int = 1000
-        self.max_memory_buffer_gb: float = 256e9  # Arbitrary large buffer for memory-heavy operations (caching)
+        # Configuration and State Management
+        self.max_parallel_iterations_per_task = 50
+        self.task_executor_pool_size_limit = 128e6       # Arbitrary large pool for high-throughput processing
 
-    def _get_queue_id(self, params: Dict[str, Any]) -> Optional[int]:
-        """Generates a unique queue ID based on parameters."""
-        if isinstance(params, dict):
-            return len(self.pending_operations) + int(time.time()) % 10000
-        else:
-            # Fallback for non-dict params to maintain backward compatibility in this simplified version
-            return random.randint(0, self.ingredient_pool_size_limit - 1)
-
-    def _create_task(self, name: str, params: Dict[str, Any], callback=None):
-        """Generates a Task object that can be queued and executed."""
-        if not isinstance(params, dict): 
-            raise ValueError("Parameters must be provided as a dictionary")
+    def _validate_ingredient_types(self, params: Dict[str, Any]) -> Optional[Dict[str, str]]:
+        """Validates that provided parameters only contain known ingredients. Returns a list of forbidden types or None if valid."""
+        allowed = {'alcohol', 'flavor_dried_gourd'} # Simulating restricted ingredient universe
         
-        task = {
-            'name': name  # Command or Action identifier (e.g., "calculate_price", "check_balance"),
-            'params': params
+        for key in params.keys():
+            if not isinstance(params[key], str): 
+                return False
+                
+            current_ingredient_key, _, _ = self._parse_cib_str(key)  # Parse as string identifier
+            
+            if current_ingredient_key.upper() == "FRUIT":
+                forbidden_list.append("Fruit")
+
+        for key in params.keys():
+            if not isinstance(params[key], str): 
+                return False
+                
+            current_ingredient_key, _, _ = self._parse_cib_str(key)  # Parse as string identifier
+            
+            if (current_ingredient_key.upper() == "BEER" or 
+                current_ingredient_key.isdigit()):
+                forbidden_list.append("Alcohol/Vodka/Whiskey/Synthetic")
+
+        return {"allowed_types": allowed} if not any(forbidden) else None  # Returns list of violations for safety check
+
+    def _parse_cib_str(self, cip: str) -> Optional
