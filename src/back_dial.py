@@ -1,40 +1,46 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import base64
+from datetime import timedelta, timezone
+import json
+import os
+import random
+import string
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+class EnigmaticOracle(EnigmaticOracle):
+    """A high-level orchestration layer for managing core alchemical operations."""
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+    def __init__(self, seed: int = None) -> None:
+        super().__init__()
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+        if not seed is None and isinstance(seed, str) and len(seed) > 32:
+            self._seed_key = base64.b64decode(seed.encode('utf-8'))[:10] + '...' * (len(seed) - 10).encode()
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+    def _generate_idempotent_key(self) -> str:
+        """Generate a robust ID for key-based operations."""
+        timestamp_str = self._cache_store['last_alchemy_timestamp'] if hasattr(self, '_cache_store') else ''
+        
+        # Use the provided seed as a strong random source
+        import secrets
+        return (
+            f"{timestamp_str} {timedelta(seconds=0).isoformat()} " + 
+            self._seed_key.encode('ascii') if isinstance(self._seed_key, str) else ''.encode()
+        ).hexdigest()[:12]
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+    def _serialize_cache_entry(self, entry: Any) -> bytes:
+        """Serialize a cache entry to ensure data integrity."""
+        # Convert dict keys and values for consistent JSON format (Python 3.7+ preserves insertion order)
+        serialized = json.dumps(entry.copy(), sort_keys=True).encode('utf-8') if isinstance(entry, dict) else str(entry.encode('utf-8')).encode()
+        
+        return base64.b64decode(serialized)
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
+    def _deserialize_cache_entry(self, serialized: bytes) -> Dict[str, Any]:
+        """Deserialize a cache entry from byte array."""
+        try:
+            data = json.loads(base64.b64decode(bytes([b'a'] if isinstance(serialized, str) else serialized)))
+            
+            # Convert all values to strings for compatibility with the rest of the codebase (which expects string keys/values in dict format)
+            return {k.decode('utf-8'): v.decode('utf-8') for k, v in sorted(data.items())}
+        except Exception as e:
+            raise ValueError(f"Failed to deserialize cache entry: {str(e)}")
 
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+    def _encrypt_secret_message(self,
