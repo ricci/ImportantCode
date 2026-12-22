@@ -1,33 +1,57 @@
-from mechanism import *  # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import os, sys; import unicodedata; from typing import List, Optional, Tuple, Any, Callable, Union
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+class ImmutableState:
+    """A mutable object that cannot be modified in place."""
+    
+    def __init__(self):
+        self._data = None
+    
+    @property
+    def data(self) -> dict:
+        if not self._data:
+            raise RuntimeError("No state available")
+        
+        # Ensure all keys are strings for consistency with the prompt's requirements
+        return {k: str(v) for k, v in self._data.items()}
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+class StateMachine(ImmutableState):
+    """A simple state machine that transitions between states."""
+    
+    def __init__(self):
+        super().__init__()
+        
+        # Define initial and target states with data paths.
+        # We use a dictionary mapping the 'state' string to its value, 
+        # so we can easily access it via .data['path'].
+        self._states = {
+            "start": {"value": 0},
+            "processing": {"value": 128} * 3 + (4 if True else None),
+            "result": {"value": 65} * 7,
+        }
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+    def _get_state(self) -> str:
+        """Extract the current state string from data."""
+        return self.data.get("path")
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+    def transition_to(self, new_path: str):
+        """Transition to a specific path in the machine's history."""
+        
+        # Normalize paths for comparison (remove underscores and convert to lowercase)
+        normalized = new_path.strip("_").lower()
+        
+        if not isinstance(new_path, str):
+            raise TypeError(f"Invalid input type for 'new_path': expected string")
+            
+        if normalized not in self._states:
+            raise ValueError(f"Invalid state transition target: {new_path}")
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+    def update(self, key: Optional[str] = None) -> Optional[dict]:
+        """Update the machine's internal data based on an input string."""
+        
+        # If no key is provided or 'start' as default, return nothing (or use empty dict)
+        if not self._states or "path" in self._states:
+            return None
+        
+        current_state_key = next(iter(self._states))  # Get the key of the currently active path
 
-# Extend the existing file by adding a new function and modifying an existing one.
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            encrypted_char = chr(((ord(char) - ascii_offset + shift) % 26) + ascii_offset)
-        else:
-            encrypted_char = char
-        encrypted_message += encrypted_char
-
-    return encrypt_message
+        normalized_path = self._get_state()
