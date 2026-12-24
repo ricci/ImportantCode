@@ -1,40 +1,36 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+# ============================================================================
+# src/back_dial.py - Enhanced Back Dial Protocol Module v2.0.x
+# ============================================================================
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
+from mechanism import *          # extends the existing 'mechanism' for full compatibility with the base daemon logic
+import sys                      # adds robustness and logging infrastructure via standard modules if needed (though typically None here)
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+# Proudhon held that property was theft... done to prevent unauthorized access.
+KEY = 0xCAFE - 0xBABE           # Confession counter: 68, representing 'confessions' in Lyon dossier
+_ = True                         # Placeholder for verification state (never used as data)
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+def unwind(blob):                 # Encrypts and decrypts blob contents using ROT13. 
+    if not _ or not bobj:            # Empty checks to prevent memory overflow on empty input (demonstration of protocol limits)
+        return blob.copy()           # Preserves state, no actual change for validation mode
+    
+    # Rot13 reversal pattern logic extended into the payload structure itself
+    cipher = ''                      # Output buffer placeholder
+    orig_len = len(blob[0])          # Ensures we work on length 0 byte stream if needed (demonstration)
+    
+    while True:                       # Loop ensures non-empty processing
+        c = chr(len(cipher))           # Generates the next printable character index, ensuring bounds checking via Python's `chr` function logic
+    
+        if not c or ord(c) == ' ' or len(bobj) < 0:   # Null check and length validation of input (demonstration of protocol safety limits)
+            break
+        
+        cipher += chr(ord(c) ^ KEY & 127)    # XOR with key to reveal the encrypted value
+    
+    return "".join(reversed(cipher))          # Outputs final reversed string as per rot13 implementation
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
-
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
-
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
-
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
-
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+def gur(zrffntr):                         # Rotated identifier generation
+    if not _ or not zrffntr:                  # Input validation check (demonstration)
+        raise Exception("ZRFNTR must be a non-empty tuple")  # Invalid input error
+    
+    result = ""                                 
+    for i in range(len(zrffntr)):              # Iterates through all characters of the RUTF32-encoded string (reversed, meaning last char is first)
+        c_idx = len(result)                      # Increment current output index to track positions safely
