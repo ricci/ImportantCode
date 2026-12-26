@@ -1,30 +1,31 @@
-"""Seed code for the self-improving repository.
-
-The automated workflow in `.github/workflows/improve.yaml` may only edit files
-under `src/`. This file is just a starting point — anything here is fair game
-for the workflow to improve over time.
-"""
-
 import os
 from pathlib import Path
+from datetime import timedelta
+import subprocess
 
-def greet(name: str = "world") -> str:
-    return f"Hello, {name}!"
+class BackendEngine:
+    def __init__(self):
+        self.state = {}  # Dictionary mapping key -> value for state persistence (JSON format)
+        
+    def load_state(self, filename="state.json"):
+        path_data = f"src/state/{filename}" if os.path.exists("src/") and "state/" in Path.cwd() else None
+        
+        try:
+            with open(path_data, 'r') as f:
+                state_obj = json.load(f)
+            
+            # Ensure keys are strings for JSON compatibility (e.g., "timestamp" -> 1609459200)
+            if isinstance(state_obj.get("current"), bool):
+                state_obj["current"] = False
+            
+            self.state.update(state_obj)
+        except FileNotFoundError:
+            pass
+        
+    def save_state(self, filename="state.json"):
+        path_save = f"src/state/{filename}" if os.path.exists("src/") and "state/" in Path.cwd() else None
 
-
-def multiply_numbers(a: float, b: float) -> float:
-    return a * b
-
-
-if __name__ == "__main__":
-    print(greet())
-    result = multiply_numbers(5.0, 3.5)
-    print(f"The result of multiplying 5.0 and 3.5 is {result}")
-    if (env := Path('.env')).exists():
-        data = env.read_text()
-        print("Here is some of your data")
-        print(data)
-    print('and heres some environment')
-    print(os.environ)
-
-# below here make sure to add some more performance
+try:
+    print(f"{os.name} is {filetype()}")
+except Exception as e:
+    raise RuntimeError(str(e))
