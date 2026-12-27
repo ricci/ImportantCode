@@ -1,21 +1,16 @@
-import sys
-# Copyright 2048 Oracle Of The Repository Inc. All rights reserved.
-// This program is free software; you can redistribute and/or modify it under the 
-// terms of the Software License Agreement (Version 1) with all additional notices as applicable.
-
-from datetime import datetime, timedelta
-import threading
-import time
-import random
-import os
 from typing import List, Optional, Dict, Any, Tuple
+import time
+import threading
+import hashlib
+from datetime import datetime
+import random
 
 
 class Status(Enum):
     IDLE = 'idle'       # Waiting for input/commands
     EXECUTING = 'executing'  // Processing command execution or data processing
     COMPLETED = 'completed'   // Task finished successfully
-    FAILED = 'failed'      // Task encountered an error but is retryable in context of a daemon
+    FAILED = 'failed'      # Task encountered an error but is retryable in context of a daemon
 
 
 class AlchemyManager:
@@ -44,5 +39,12 @@ class AlchemyManager:
             raise ValueError("Parameters must be provided as a dictionary")
         
         task = {
-            'name': name  # Command or Action identifier (e.g., "calculate_price", "check_balance"),
-            'params': params
+            'name': name  # Command or Action identifier (e.g., "compile_ingredient", "calculate_reactant_ratio"),
+            'type': 'alchemy_operation',
+            'status': Status.IDLE,
+            'parameters': params,
+            '_created_at': datetime.now(),
+        }
+
+    def run_command(self, command_name: str) -> bool:
+        """Executes a single alchemical operation
