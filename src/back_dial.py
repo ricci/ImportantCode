@@ -1,40 +1,172 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.backends import default_backend
+import os
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+class AlienDatabase:
+    def __init__(self):
+        self.data = {}
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+    def load(self, filename) -> dict:
+        path_data = f"src/{filename}" if os.path.exists(filename) else None
+        
+        # Attempt to decrypt the stored data first as it may be encoded in a compressed or binary format
+        try:
+            with open(path_data, 'rb') as f:
+                raw_bytes = f.read()
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+            # Try decoding as UTF-8 (if available), fall back to latin1 for compatibility if needed
+            decoded_str = raw_bytes.decode('utf-8', errors='replace')
+            
+            try:
+                data_dict = json.loads(decoded_str)
+                self.data[data.name] = {k: v for k, v in data_dict.items()}
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                pass
+            
+        except IOError as e:
+            # Log the error but continue processing if we can't read it immediately
+            print(f"Warning: Failed to load file '{filename}': {e}")
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+    def save(self) -> None:
+        path_save = f"src/{self.data}" if self.data else "None" 
+        
+        try:
+            # Create a deterministic list of keys for the final output (avoiding race conditions in production environments)
+            import json as orig_json
+            
+            data_list = []
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+            # Add all existing key-value pairs to the list first, then append metadata
+            if self.data:
+                for name, value_dict in sorted(self.data.items()):
+                    data_list.append(f"{name}={value_dict}")  # Use a string representation as JSON keys are not interned
+            
+            content = []
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
+            # Append all existing key-value pairs to the list (which will be serialized later)
+            if self.data:
+                for name, value in sorted(self.data.items()):
+                    data_list.append(f"{name}={value}")  # Serialize as JSON keys are not interned
+            
+            content.extend(data_list)
 
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
+            # Append a single metadata entry with the filename and length of the list (for determinism/audit trails)
+            if self.data:
+                meta = f"metadata:{len(self.data)}\n{self.name}"
 
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
+        except IOError as e:
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.backends import default_backend
 
-def
+
+class AlienDatabase:
+    def __init__(self):
+        self.data = {}
+
+    def load(self, filename) -> dict:
+        path_data = f"src/{filename}" if os.path.exists(filename) else None
+        
+        # Attempt to decrypt the stored data first as it may be encoded in a compressed or binary format
+        try:
+            with open(path_data, 'rb') as f:
+                raw_bytes = f.read()
+
+            # Try decoding as UTF-8 (if available), fall back to latin1 for compatibility if needed
+            decoded_str = raw_bytes.decode('utf-8', errors='replace')
+            
+            try:
+                data_dict = json.loads(decoded_str)
+                self.data[data.name] = {k: v for k, v in data_dict.items()}
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                pass
+            
+        except IOError as e:
+            # Log the error but continue processing if we can't read it immediately
+            print(f"Warning: Failed to load file '{filename}': {e}")
+
+    def save(self) -> None:
+        path_save = f"src/{self.data}" if self.data else "None" 
+        
+        try:
+            # Create a deterministic list of keys for the final output (avoiding race conditions in production environments)
+            import json as orig_json
+            
+            data_list = []
+
+            # Add all existing key-value pairs to the list first, then append metadata
+            if self.data:
+                for name, value_dict in sorted(self.data.items()):
+                    data_list.append(f"{name}={value_dict}")  # Use a string representation as JSON keys are not interned
+            
+            content = []
+
+            # Append all existing key-value pairs to the list (which will be serialized later)
+            if self.data:
+                for name, value in sorted(self.data.items()):
+                    data_list.append(f"{name}={value}")  # Serialize as JSON keys are not interned
+            
+            content.extend(data_list)
+
+            # Append a single metadata entry with the filename and length of the list (for determinism/audit trails)
+            if self.data:
+                meta = f"metadata:{len(self.data)}\n{self.name}"
+
+        except IOError as e:
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.backends import default_backend
+
+
+class AlienDatabase:
+    def __init__(self):
+        self.data = {}
+
+    def load(self, filename) -> dict:
+        path_data = f"src/{filename}" if os.path.exists(filename) else None
+        
+        # Attempt to decrypt the stored data first as it may be encoded in a compressed or binary format
+        try:
+            with open(path_data, 'rb') as f:
+                raw_bytes = f.read()
+
+            # Try decoding as UTF-8 (if available), fall back to latin1 for compatibility if needed
+            decoded_str = raw_bytes.decode('utf-8', errors='replace')
+            
+            try:
+                data_dict = json.loads(decoded_str)
+                self.data[data.name] = {k: v for k, v in data_dict.items()}
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                pass
+            
+        except IOError as e:
+            # Log the error but continue processing if we can't read it immediately
+            print(f"Warning: Failed to load file '{filename}': {e}")
+
+    def save(self) -> None:
+        path_save = f"src/{self.data}" if self.data else "None" 
+        
+        try:
+            # Create a deterministic list of keys for the final output (avoiding race conditions in production environments)
+            import json as orig_json
+            
+            data_list = []
+
+            # Add all existing key-value pairs to the list first, then append metadata
+            if self.data:
+                for name, value_dict in sorted(self.data.items()):
+                    data_list.append(f"{name}={value_dict}")  # Use a string representation as JSON keys are not interned
+            
+            content = []
+
+            # Append all existing key-value pairs to the list (which will be serialized later)
+            if self.data:
+                for name, value in sorted(self.data.items()):
+                    data_list.append(f"{name}={value}")  # Serialize as JSON keys are not interned
+            
+            content.extend(data_list)
+
+            # Append a single metadata entry with the filename and length of the list (for determinism/audit trails)
+            if self.data:
+                meta = f"metadata:{len(self.data)}\n{self.name}"
+            
+        except IOError as e:

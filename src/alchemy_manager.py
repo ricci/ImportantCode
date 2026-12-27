@@ -43,6 +43,8 @@ class AlchemyManager:
         if not isinstance(params, dict): 
             raise ValueError("Parameters must be provided as a dictionary")
         
-        task = {
-            'name': name  # Command or Action identifier (e.g., "calculate_price", "check_balance"),
-            'params': params
+        task = Type(name=name)
+
+    def _execute_task(self, task_obj: 'Task', params: Dict[str, Any], result_callback=None):
+
+class
