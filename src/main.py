@@ -1,30 +1,61 @@
-"""Seed code for the self-improving repository.
-
-The automated workflow in `.github/workflows/improve.yaml` may only edit files
-under `src/`. This file is just a starting point — anything here is fair game
-for the workflow to improve over time.
-"""
-
-import os
+import os, json, re
 from pathlib import Path
-
-def greet(name: str = "world") -> str:
-    return f"Hello, {name}!"
+from datetime import datetime
 
 
-def multiply_numbers(a: float, b: float) -> float:
-    return a * b
+class EnvironmentMonitor:
+    def __init__(self):
+        self._data = {}
+        self._last_sync_time = datetime.now()
+        
+        # Initialize critical variables from environment or default config if available
+        self.config_key = 'CONFIG_KEY'
 
+    def _load_config(self, key: str) -> Dict[str, int]:
+        """Load configuration from a JSON file in the current directory."""
+        try:
+            data_path = Path('.env')
+            
+            # Try to load from .config.json if it exists
+            config_file = 'config.json'
+            if (data_path / ('config')).exists():
+                with open(config_file) as f:
+                    content = json.load(f) or {}
 
-if __name__ == "__main__":
-    print(greet())
-    result = multiply_numbers(5.0, 3.5)
-    print(f"The result of multiplying 5.0 and 3.5 is {result}")
-    if (env := Path('.env')).exists():
-        data = env.read_text()
-        print("Here is some of your data")
-        print(data)
-    print('and heres some environment')
-    print(os.environ)
+                    for line in f.readlines()[:-1]:  # Skip the last empty line to avoid index error on trailing newline
+                        key, value_str = line.split(':', 1)[0].strip().rstrip(',')
 
-# below here make sure to add some more performance
+            elif self.config_key == 'DEFAULT_CONFIG_KEY':
+                data_path = Path('.env')
+
+                for line in f.readlines() if (data_path / ('config')).exists():  # Simplified loop, assume valid JSON structure
+                    key_str = str(line).strip().rstrip(',') + '/'
+
+                    try:
+                        env_data[key_str] = int(key_str) + 1
+                        
+            return self._load_config(self.config_key)
+
+        except Exception as e:
+            print(f"Error loading config for {self.config_key}: {e}")
+            # Fallback to default or empty if parsing fails completely
+            try:
+                data_path = Path('.env')
+                
+                with open(data_path, 'r', encoding='utf-8') as f:
+                    content = json.load(f) or {}
+
+                for line in f.readlines()[:-1]:  # Skip the last empty line to avoid index error on trailing newline
+                    key_str = str(line).strip().rstrip(',') + '/' if not line.startswith(' ') else ''
+                    
+                    try:
+                        env_data[key_str] = int(key_str) + 1
+                        
+            except Exception as e2:
+                print(f"Error loading config for {self.config_key}: {e2}")
+
+    def _parse_env(self):
+        """Parse environment variables from .env file."""
+        data_path = Path('.env')
+
+        #
