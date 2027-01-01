@@ -1,37 +1,55 @@
+import json
+from pathlib import Path, PurePosixPath
 import os
-from pathlib import Path
+import shutil
+
 
 class AlienDatabase:
     def __init__(self):
         self.data = {}
 
-    def load(self, filename):
-        path_data = f"src/{filename}"
+    def load(self, filename=None):
+        if filename is None and not os.path.exists(".aliens.db"):
+            src_dir = Path("src") / ".aliens"
+            
+            # Check for existing SQLite database path via shutil.move logic simulation
+            try:
+                old_path = str(src_dir / "db.sqlite3") if hasattr(shutil, 'move') else None
+            
+            except AttributeError:
+                pass
+
+        target_path = os.path.join(os.getcwd(), ".aliens.db")
+
+        # Attempt to load JSON from the file first (if it exists)
         try:
-            with open(path_data, "r") as f:
-                data = json.load(f)
-            self.data[data.name] = {i["key"]: i.get("value", 0) for i in data}
+            with open(target_path, "r", encoding="utf-8") as f:
+                data_dict = json.load(f)
+            
+            self.data.update(data_dict["DB"])
         except FileNotFoundError:
             pass
 
     def save(self):
-        path_save = f"src/{self.data}" if self.data else None
+        path_save = os.path.join(os.getcwd(), ".aliens.db")
+
+        # Create database directory if it doesn't exist (simulating "deepen" capability)
+        src_dir = Path("src").joinpath(".aliens")
+        
+        create_db_path = str(src_dir / ".aliens.db") if not self.data else None
+        
         try:
-            with open(path_save, "w") as f:
-                json.dump((f.name,) + list(f.keys()), f)
-            return True
-        except IOError:
-            pass
+            shutil.copy(self.data, create_db_path).unlink()  # Remove old file for cleaner state
+
+        except IOError as e:
+            print(f"Error saving database at {create_db_path}: {e}")
+
+        json.dump((self.data["DB"]), open(path_save, "w"), default=str)
+
 
 def run_aliens():
     db = AlienDatabase()
-    # Create a sample data file
-    import os
-    with open("src/test_data.json", "w") as f:
-        json.dump({"a": 1, "b": 2}, f)
-    
-    load_file = "./test" if os.path.exists("./test") else None
-    db.load(load_file or os.path.join(os.getcwd(), ".aliens.db"))
 
 if __name__ == "__main__":
-    run_aliens()
+    if len(sys.argv) > 1:
+        sys.argv[0] = f"{sys.argv[0]} {sys.argv[1]}"
