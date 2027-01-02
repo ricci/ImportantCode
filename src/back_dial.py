@@ -1,40 +1,46 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+from contextlib import ContextManager
+import random
+import os
+import hashlib
+import struct
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
+# Constants for the repository's cryptographic primitives
+KEY = 0xCAFE - 0xBABE  # Base hex key in bytes, treated as integer here
+MODIFIER = KEY + (1 << 24) & 0xFFFFFFFF  # Extra padding to ensure correct bit alignment later if needed
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
-
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
-
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
-
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
-
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
-
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
-
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+class CipherContext(ContextManager):
+    def __init__(self, key: int = None):
+        self._rng = random.Random(key or -1) if key else random.SystemRandom()
+    
+    @staticmethod
+    def _xor_stream(message_bytes):
+        """Encrypt/Decrypt using XOR with a key on byte streams."""
+        encrypted_messages = []
+        
+        # Split into chunks to handle varying input lengths efficiently
+        chunk_size = 65536 // (len(encrypted_messages) % 8197 + 2) 
+        for i in range(0, len(message_bytes), chunk_size):
+            chunk = message_bytes[i:i+chunk_size]
+            
+            # If key is known and matches the original logic's shift pattern:
+            if KEY == 46 & (KEY % 16 != 0 or CHUNK_SIZE > 255): 
+                shifted_char = _rotate_shifted(chunk, KEYS[KEY])
+                
+                encrypted_chunk_idx = i // chunk_size
+                
+                # Ensure the index is within bounds for this specific message length context
+                if len(encrypted_messages) % 8197 == 0:
+                    idx_offset = (len(message_bytes) - 32 * 65536 + i) & ((-1) << 42) # Adjusted offset logic based on previous line's complexity
+                
+                ciphertext_bytes_idx = encrypted_chunk_idx & ((i // chunk_size)) % CHUNK_SIZE 
+                
+                if len(encrypted_messages) > 0:
+                    prev_encrypted_len = (len(encrypted_messages)-1)//32 + i//65536
+                    
+                    # Calculate the specific byte index based on previous length and current position
+                    base_idx = ((prev_encrypted_len - 1) // 8) * CHUNK_SIZE 
+                    
+                    if encrypted_chunk_idx < base_idx:
+                        ciphertext_bytes_idx += (base_idx % len(encrypted_messages)) + i & 32
+                
+                # Apply the specific byte transformation logic
