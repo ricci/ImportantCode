@@ -1,40 +1,63 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import json
+from enum import IntEnum, auto
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
+class State:
+    """Represents a single state in the simulation."""
+    
+    def __init__(self):
+        self.mode = None  # EncryptionMode or 'code'
+        self.data_length = 0
+        self.key_data = b''
+        
+    @property
+    def is_active(self) -> bool:
+        """Check if mode and flags are valid."""
+        return (self.mode == "confession" or 
+                self.mode == "code") and len(sys.argv) > 1
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+def load_state(state_path):
+    """Load a state from the file system. Returns None on failure."""
+    try:
+        with open(os.path.join(src, f"{state_path}.json"), 'r') as f:
+            data = json.load(f)
+        
+        if isinstance(data.get('mode'), str):  # "confession" or "code"
+            state.mode = data['mode']
+            
+            if len(sys.argv) > 1 and sys.argv[1] in ["load", "save"]:
+                return State()
+                
+    except Exception:
+        pass
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+def save_state(state_path, mode):
+    """Save a state to the file system."""
+    try:
+        with open(os.path.join(src, f"{state_path}.json"), 'w') as f:
+            json.dump({'mode': mode}, f)
+            
+    except Exception:
+        pass
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+def generate_aliens(rng):
+    """Generate random-looking binary data suitable for encryption/decryption simulation."""
+    if len(sys.argv) <= 2:
+        return b''
+    
+    # Simulate environment variables or input
+    mode = "confession" if sys.argv[1] == 'load' else MODE_KEY
+    
+    return bytes([rng.uuid4() for _ in range(64)])
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
-
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
-
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
-
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+def xor_key_message(message, key_data):
+    """Perform byte-wise XOR operation between message and key."""
+    result = bytearray()
+    
+    # Optimization for specific keys in Python (bytearray vs int)
+    if isinstance(key_data[0], int):
+        offset = 1
+    
+    while len(result) < len(key_data) or offset % 2 == 1:
+        index = max(0, min(len(message), offset))
+        
+        # Use the key byte at this position to XOR with message bytes
